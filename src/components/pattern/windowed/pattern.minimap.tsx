@@ -1,4 +1,4 @@
-import { FC, MouseEvent, useCallback, useEffect, useRef, useState } from "react"
+import { FC, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "../../../context"
 import './pattern.minimap.css'
 import { PatternDraw } from "../../shared/patterndraw"
@@ -10,16 +10,15 @@ import { Card } from "react-bootstrap"
 
 
 export const PatternMinimapComponent: FC = () => {
-    const {
-        patternState,
-        viewBox,
-        viewBox2,
-        gotoViewBox,
-        isPatternWindowed,
-        splittedViewBox
-    } = useStore((state) => state)
+    const pattern = useStore((state) => state.patternState.pattern)
+    const colors = useStore((state) => state.patternState.colors)
+    const viewBox = useStore((state) => state.viewBox)
+    const viewBox2 = useStore((state) => state.viewBox2)
+    const gotoViewBox = useStore((state) => state.gotoViewBox)
+    const isPatternWindowed = useStore((state) => state.isPatternWindowed)
+    const splittedViewBox = useStore((state) => state.splittedViewBox)
 
-    const [drawState, debouncedDrawState, setDrawState] = useStateDebounced<string[][]>([], 1000)
+    const [, debouncedPattern, setDebouncedPattern] = useStateDebounced(pattern, 300)
 
     const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
@@ -27,20 +26,21 @@ export const PatternMinimapComponent: FC = () => {
     const [showContent, setShowContent] = useState(true)
 
 
-    useEffect(() => {
+    useEffect(() => setDebouncedPattern(pattern), [pattern])
+
+    const debouncedDrawState = useMemo(() => {
         const state: string[][] = []
-        for (let rowIndex = patternState.pattern.length - 1; rowIndex >= 0; rowIndex--) {
-            const row = patternState.pattern[rowIndex];
-            const stateRow: string[] = []
-            for (let colIndex = row.length - 1; colIndex >= 0; colIndex--) {
-                stateRow.unshift(
-                    PatternDraw.getCellColor(patternState.pattern, patternState.colors, rowIndex, colIndex)
-                )
+        // Pattern rows are displayed from index 0 at the top in the main view.
+        // Keep that same order in the minimap so the frame and click coordinates align.
+        for (let rowIndex = 0; rowIndex < debouncedPattern.length; rowIndex++) {
+            const row: string[] = []
+            for (let colIndex = 0; colIndex < debouncedPattern[rowIndex].length; colIndex++) {
+                row.push(PatternDraw.getCellColor(debouncedPattern, colors, rowIndex, colIndex))
             }
-            state.unshift(stateRow)
+            state.push(row)
         }
-        setDrawState(state)
-    }, [patternState])
+        return state
+    }, [debouncedPattern, colors])
 
     const draw = useCallback((canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
         minimapCanvasRef.current = canvas
@@ -130,19 +130,19 @@ export const PatternMinimapComponent: FC = () => {
             console.log(e.getModifierState('Control'));
 
             if (splittedViewBox && e.getModifierState('Control')) {
-                var row2 = Math.floor(patternState.pattern.length / yFactor - viewBox2.wy / 2)
-                var col2 = Math.floor(patternState.pattern[0].length / xFactor - viewBox2.wx / 2)
+                var row2 = Math.floor(pattern.length / yFactor - viewBox2.wy / 2)
+                var col2 = Math.floor(pattern[0].length / xFactor - viewBox2.wx / 2)
 
-                if (patternState.pattern.length - row2 < viewBox2.wy) row2 = patternState.pattern.length - viewBox2.wy - 1
-                if (patternState.pattern[0].length - col2 < viewBox2.wx) col2 = patternState.pattern[0].length - viewBox2.wx - 1
+                if (pattern.length - row2 < viewBox2.wy) row2 = pattern.length - viewBox2.wy - 1
+                if (pattern[0].length - col2 < viewBox2.wx) col2 = pattern[0].length - viewBox2.wx - 1
 
                 gotoViewBox(row2, col2, 2);
             } else {
-                var row = Math.floor(patternState.pattern.length / yFactor - viewBox.wy / 2)
-                var col = Math.floor(patternState.pattern[0].length / xFactor - viewBox.wx / 2)
+                var row = Math.floor(pattern.length / yFactor - viewBox.wy / 2)
+                var col = Math.floor(pattern[0].length / xFactor - viewBox.wx / 2)
 
-                if (patternState.pattern.length - row < viewBox.wy) row = patternState.pattern.length - viewBox.wy - 1
-                if (patternState.pattern[0].length - col < viewBox.wx) col = patternState.pattern[0].length - viewBox.wx - 1
+                if (pattern.length - row < viewBox.wy) row = pattern.length - viewBox.wy - 1
+                if (pattern[0].length - col < viewBox.wx) col = pattern[0].length - viewBox.wx - 1
 
                 gotoViewBox(row, col);
             }

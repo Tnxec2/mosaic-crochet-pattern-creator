@@ -1,4 +1,4 @@
-import { FC, MouseEvent, useCallback, useMemo } from "react";
+import { FC, MouseEvent, useCallback } from "react";
 import { useStore } from "../../context";
 import { hasX } from "../../model/patterntype.enum";
 import { PatternDraw } from "../shared/patterndraw";
@@ -12,23 +12,26 @@ type PROPS = {
 }
 
 export const PatternCellContainer: FC<PROPS> = ({ rowIndex, colIndex, onClick, onMouseOver }) => {
-    const { patternState, showCellStitchType } = useStore((state) => state);
-    const cell = useMemo(() => patternState.pattern[rowIndex][colIndex], [patternState.pattern, rowIndex, colIndex]);
-
-    const hasError = useMemo(() => {
-        const isX = hasX(cell.t);
+    const cell = useStore((state) => state.patternState.pattern[rowIndex][colIndex]);
+    const showCellStitchType = useStore((state) => state.showCellStitchType);
+    const scaleFactor = useStore((state) => state.patternState.scaleFactor);
+    const patternLength = useStore((state) => state.patternState.pattern.length);
+    const rowLength = useStore((state) => state.patternState.pattern[0].length);
+    const hasError = useStore((state) => {
+        const currentCell = state.patternState.pattern[rowIndex][colIndex];
+        const isX = hasX(currentCell.t);
         if (!isX) return false;
 
-        const upperRow = patternState.pattern[rowIndex - 1];
-        const lowerRow = patternState.pattern[rowIndex + 1];
+        const upperRow = state.patternState.pattern[rowIndex - 1];
+        const lowerRow = state.patternState.pattern[rowIndex + 1];
 
         const hasErrorUp = upperRow && hasX(upperRow[colIndex].t);
         const hasErrorDown = lowerRow && hasX(lowerRow[colIndex].t);
 
         return hasErrorUp || hasErrorDown;
-    }, [cell.t, colIndex, rowIndex, patternState.pattern]);
+    });
 
-    const color = useMemo(() => PatternDraw.getCellColor(patternState.pattern, patternState.colors, rowIndex, colIndex), [patternState.pattern, patternState.colors, rowIndex, colIndex]);
+    const color = useStore((state) => PatternDraw.getCellColor(state.patternState.pattern, state.patternState.colors, rowIndex, colIndex));
 
     const handleOnClick = useCallback((e: MouseEvent<HTMLElement>) => {
         onClick(rowIndex, colIndex, false, e)
@@ -38,13 +41,9 @@ export const PatternCellContainer: FC<PROPS> = ({ rowIndex, colIndex, onClick, o
         onMouseOver(e, rowIndex, colIndex)
     }, [onMouseOver, rowIndex, colIndex]);
 
-    const row = useMemo(() => 
-        patternState.pattern.length - rowIndex
-    , [patternState.pattern.length, rowIndex])
+    const row = patternLength - rowIndex
 
-    const col = useMemo(() => 
-        patternState.pattern[0].length - colIndex
-    , [patternState.pattern[0].length, colIndex])
+    const col = rowLength - colIndex
 
     return <MemoizedPatternCell
         onClick={handleOnClick}
@@ -55,6 +54,6 @@ export const PatternCellContainer: FC<PROPS> = ({ rowIndex, colIndex, onClick, o
         cell={cell}
         showCellCrochetType={showCellStitchType}
         hasError={hasError}
-        scaleFactor={patternState.scaleFactor}
+        scaleFactor={scaleFactor}
     />
 }

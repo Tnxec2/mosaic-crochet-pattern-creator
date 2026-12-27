@@ -47,11 +47,10 @@ export const createHistorySlice: StateCreator<
         }), false); // 'clearHistory' name for devtools and to prevent re-recording
     },
     addPatternStateToHistory: (stateToSave: IPattern) => {
-        const { past } = JSON.parse(JSON.stringify(get())); // Deep copy to avoid reference issues
-
+        // Pattern edits replace arrays/cells instead of mutating them, so prior
+        // snapshots can safely share unchanged rows and cells.
         set((state) => ({
-            ...state,
-            past: [...(past.length >= UNDO_LIMIT ? past.slice(1) : past), stateToSave],
+            past: [...(state.past.length >= UNDO_LIMIT ? state.past.slice(1) : state.past), stateToSave],
             future: [], // Clear future when a new action is performed
         }), false); // Name for devtools
     },

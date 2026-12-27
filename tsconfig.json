@@ -16,7 +16,7 @@
         "noEmit": true,
         "jsx": "react-jsx"
     },
-    "include": ["src", "temp/manipulate.ts"],
+    "include": ["src", "temp/manipulate.ts", "global.d.ts"],
     "ts-node": {
         "compilerOptions": {
         "module": "commonjs"

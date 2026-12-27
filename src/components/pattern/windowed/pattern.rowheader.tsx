@@ -26,26 +26,30 @@ export const PatternRowHeaderWindowedComponent: FC<PROPS> = ({ setDropDownPos, p
         <div className="r">
             <div className="cell empty rownumber">&nbsp;</div>
             {patternState.pattern[0]
-            .filter((_, colIndex) => !pos || (colIndex >= pos.col && colIndex < pos.col + pos.wx))
-            .map((col, colIndex) => (
-                <div
-                    key={`rowend-${colIndex}`}
-                    className="cell colnumber"
-                    onClick={(e) => {
-                        setDropDownPos({
-                            row: -1,
-                            col: colIndex,
-                            x: e.clientX,
-                            y: e.clientY,
-                            opened: true
-                        })
-                    }}
-                    title={`${patternState.pattern[0].length - colIndex - pos.col }`}
-                    style={style}
-                >
-                    {patternState.pattern[0].length - colIndex - pos.col }
-                </div>
-            ))}
+                .slice(pos.col, pos.col + pos.wx)
+                .map((_, visibleColIndex) => {
+                    const colIndex = visibleColIndex + pos.col
+                    const displayColumn = patternState.pattern[0].length - colIndex
+                    return (
+                        <div
+                            key={`rowend-${colIndex}`}
+                            className="cell colnumber"
+                            onClick={(e) => {
+                                setDropDownPos({
+                                    row: -1,
+                                    col: colIndex,
+                                    x: e.clientX,
+                                    y: e.clientY,
+                                    opened: true
+                                })
+                            }}
+                            title={`${displayColumn}`}
+                            style={style}
+                        >
+                            {displayColumn}
+                        </div>
+                    )
+                })}
             <div className="cell empty rownumber">&nbsp;</div>
         </div>
     )

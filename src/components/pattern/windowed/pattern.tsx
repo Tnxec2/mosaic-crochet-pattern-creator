@@ -256,13 +256,12 @@ export const PatternWindowedComponent: FC = () => {
                             // }}
                                 >
                                     <PatternRowHeaderWindowedComponent setDropDownPos={(pos) => setDropDownPos({...pos, viewBoxNumber: 1})} pos={viewBox} />
-                                    {patternState.pattern
-                                        .filter((_, rowIndex) => rowIndex >= viewBox.row && rowIndex < viewBox.row + viewBox.wy)
-                                        .map((row, rowIndex) => (
+                                    {patternState.pattern.slice(viewBox.row, viewBox.row + viewBox.wy)
+                                        .map((row, visibleRowIndex) => (
                                             <PatternRowWindowedComponent
-                                                key={`row-${rowIndex + viewBox.row}`}
+                                                key={`row-${visibleRowIndex + viewBox.row}`}
                                                 row={row}
-                                                rowIndex={rowIndex + viewBox.row}
+                                                rowIndex={visibleRowIndex + viewBox.row}
                                                 dropDownPosPatternCell={dropDownPosPatternCell}
                                                 setDropDownPos={(pos) => setDropDownPos({...pos, viewBoxNumber: 1})}
                                                 setDropDownPosPatternCell={(pos) => setDropDownPosPatternCell({...pos, viewBoxNumber: 1})}
@@ -287,13 +286,12 @@ export const PatternWindowedComponent: FC = () => {
 
                                 <div ref={viewBox2RefCallback}>
                                     <PatternRowHeaderWindowedComponent setDropDownPos={(pos) => setDropDownPos({...pos, viewBoxNumber: 2})} pos={viewBox2} />
-                                    {patternState.pattern
-                                        .filter((_, rowIndex) => rowIndex >= viewBox2.row && rowIndex < viewBox2.row + viewBox2.wy)
-                                        .map((row, rowIndex) => (
+                                    {patternState.pattern.slice(viewBox2.row, viewBox2.row + viewBox2.wy)
+                                        .map((row, visibleRowIndex) => (
                                             <PatternRowWindowedComponent
-                                                key={`row-${rowIndex + viewBox2.row}`}
+                                                key={`row-${visibleRowIndex + viewBox2.row}`}
                                                 row={row}
-                                                rowIndex={rowIndex + viewBox2.row}
+                                                rowIndex={visibleRowIndex + viewBox2.row}
                                                 dropDownPosPatternCell={dropDownPosPatternCell}
                                                 setDropDownPos={(pos) => setDropDownPos({...pos, viewBoxNumber: 2})}
                                                 setDropDownPosPatternCell={(pos) => setDropDownPosPatternCell({...pos, viewBoxNumber: 1})}

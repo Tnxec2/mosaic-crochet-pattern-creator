@@ -4,8 +4,6 @@ import { TDropDownPos } from "../../model/patterntype.enum"
 import { DropDown, MenuItemDivider } from "../pattern/dropdown"
 import { OutlineContentPasteGo } from "../../icons/paste"
 import { TwotoneContentPasteGo } from "../../icons/paste.filled"
-import { EyeInvisibleFilled } from "../../icons/eyeinvisible"
-import { EyeFilled } from "../../icons/eye"
 
 export const DropDownMenu: FC<{
         row: number,

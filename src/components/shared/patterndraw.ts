@@ -1,5 +1,4 @@
 
-import { off } from "process"
 import { BACKGROUND_COLOR } from "../../model/constats"
 import { IPatternGrid } from "../../model/patterncell.model"
 import { CELL_TYPE } from "../../model/patterntype.enum"

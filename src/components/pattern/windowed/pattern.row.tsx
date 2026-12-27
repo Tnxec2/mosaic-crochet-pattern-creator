@@ -16,18 +16,17 @@ type PROPS = {
 }
 
 export const PatternRowWindowedComponent: FC<PROPS> = ({ pos, row, rowIndex, dropDownPosPatternCell, setDropDownPos, setDropDownPosPatternCell }) => {
-    const {
-        patternState,
-        changeCell,
-    } = useStore((state) => state)
+    const scaleFactor = useStore((state) => state.patternState.scaleFactor)
+    const patternLength = useStore((state) => state.patternState.pattern.length)
+    const changeCell = useStore((state) => state.changeCell)
 
     const style: React.CSSProperties = useMemo(() => (
         {
-            height: `${patternState.scaleFactor}em`,
-            lineHeight: `${patternState.scaleFactor}em`,
+            height: `${scaleFactor}em`,
+            lineHeight: `${scaleFactor}em`,
             alignmentBaseline: 'middle',
             textAlign: 'center',
-        }), [patternState.scaleFactor])
+        }), [scaleFactor])
 
 
     const handleClick = useCallback((row: number, col: number, mouseOver: boolean, event: MouseEvent<HTMLElement>) => {
@@ -69,23 +68,23 @@ export const PatternRowWindowedComponent: FC<PROPS> = ({ pos, row, rowIndex, dro
                         opened: true
                     })
                 }}
-                title={`${patternState.pattern.length - rowIndex}`}
+                title={`${patternLength - rowIndex}`}
                 style={style}
             >
-                {patternState.pattern.length - rowIndex}
+                {patternLength - rowIndex}
             </div>
-            {row
-                .filter((_, colIndex) => (colIndex >= pos.col && colIndex < pos.col + pos.wx))
-                .map((col, colIndex) => (
-                    <Fragment key={`col-${colIndex + pos.col}`}>
+            {row.slice(pos.col, pos.col + pos.wx)
+                .map((col, visibleColIndex) => {
+                    const colIndex = visibleColIndex + pos.col;
+                    return <Fragment key={`col-${colIndex}`}>
                         <PatternCellContainer
                             rowIndex={rowIndex}
-                            colIndex={colIndex + pos.col}
+                            colIndex={colIndex}
                             onClick={handleClick}
                             onMouseOver={handleMouseOver}
                         />
                     </Fragment>
-                ))}
+                })}
 
             <div
                 key={`colend-${rowIndex}`}
@@ -99,10 +98,10 @@ export const PatternRowWindowedComponent: FC<PROPS> = ({ pos, row, rowIndex, dro
                         opened: true
                     })
                 }}
-                title={`${patternState.pattern.length - rowIndex}`}
+                title={`${patternLength - rowIndex}`}
                 style={style}
             >
-                {patternState.pattern.length - rowIndex}
+                {patternLength - rowIndex}
             </div>
         </div>
     )

@@ -1,4 +1,3 @@
-import { on } from "events";
 import { useRef, useEffect, MutableRefObject, useState } from "react";
 
 const Canvas = (props: any) => {

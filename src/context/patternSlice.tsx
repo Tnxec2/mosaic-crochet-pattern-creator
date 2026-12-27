@@ -98,12 +98,18 @@ export const createPatternSlice: StateCreator<
         // Save current state to history before modification
         get().addPatternStateToHistory(get().patternState);
         set((state) => {
-            const newPattern = [...state.patternState.pattern.map(r => [...r])];
-            const { pattern, selectedAction, selectedColorIndex } = state.patternState;
+            const pattern = state.patternState.pattern;
+            const newPattern = pattern.slice();
+            const copiedRows = new Set<number>();
+            const { selectedAction, selectedColorIndex } = state.patternState;
             const { toggleStitch, mirrorHorizontal, mirrorVertical } = state;
 
             const updateCell = (r: number, c: number, action: ACTION_TYPES) => {
                 if (r >= 0 && r < newPattern.length && c >= 0 && c < newPattern[r].length) {
+                    if (!copiedRows.has(r)) {
+                        newPattern[r] = pattern[r].slice();
+                        copiedRows.add(r);
+                    }
                     newPattern[r][c] = getNewCell(pattern[r][c], action, selectedColorIndex, mouseOver, toggleStitch);
                 }
             };
