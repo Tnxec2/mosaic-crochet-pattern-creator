@@ -1,21 +1,26 @@
-import { useRef, useEffect, MutableRefObject, useState } from "react";
+import { CanvasHTMLAttributes, MouseEvent, useEffect, useRef } from "react";
 
-const Canvas = (props: any) => {
-  const { draw, className, onClick, ...rest } = props;
-  const canvasRef: MutableRefObject<HTMLCanvasElement | undefined> = useRef();
-  const [drawing, setDrawing] = useState<boolean>(false)
+type CanvasProps = Omit<CanvasHTMLAttributes<HTMLCanvasElement>, "onClick"> & {
+  draw: (canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) => void;
+  onClick?: (event: MouseEvent<HTMLCanvasElement>, canvas: HTMLCanvasElement) => void;
+};
+
+const Canvas = ({ draw, onClick, ...props }: CanvasProps) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!drawing && canvasRef.current) {
-      setDrawing(true)
-      const canvas = canvasRef.current;
-      const context = canvas.getContext("2d");
-      draw(canvas, context);
-      setDrawing(false)
-    }
-  }, [draw, drawing]);
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (canvas && context) draw(canvas, context);
+  }, [draw]);
 
-  return <canvas className={className} ref={canvasRef} onClick={(e) => {if (onClick) onClick(e, canvasRef.current)}} {...rest} />;
+  return (
+    <canvas
+      {...props}
+      ref={canvasRef}
+      onClick={onClick ? (event) => onClick(event, event.currentTarget) : undefined}
+    />
+  );
 };
 
 export default Canvas;
