@@ -21,22 +21,16 @@ export const createViewBoxSlice: StateCreator<
     }),
 
     gotoViewBox: (row: number, col: number, viewBoxNumber?: number) => set((state) => {
-        return viewBoxNumber === 2 ?
-            {
-                viewBox2: {
-                    ...state.viewBox2,
-                    row: Math.max(0, Math.min(get().patternState.pattern.length - 1, Math.max(0, row))),
-                    col: Math.max(0, Math.min(get().patternState.pattern[0].length - 1, Math.max(0, col)))
-                }
-            }
-            :
-            {
-                viewBox: {
-                    ...state.viewBox,
-                    row: Math.max(0, Math.min(get().patternState.pattern.length - 1, Math.max(0, row))),
-                    col: Math.max(0, Math.min(get().patternState.pattern[0].length - 1, Math.max(0, col)))
-                }
-            };
+        const pattern = state.patternState.pattern;
+        const currentBox = viewBoxNumber === 2 ? state.viewBox2 : state.viewBox;
+        const maxRow = Math.max(0, pattern.length - currentBox.wy);
+        const maxCol = Math.max(0, (pattern[0]?.length ?? 0) - currentBox.wx);
+        const nextBox = {
+            ...currentBox,
+            row: Math.max(0, Math.min(maxRow, row)),
+            col: Math.max(0, Math.min(maxCol, col)),
+        };
+        return viewBoxNumber === 2 ? { viewBox2: nextBox } : { viewBox: nextBox };
     }),
     gotoViewBoxUp: (step: number, viewBoxNumber?: number) => set((state) => {
         let box = getViewBox(state, viewBoxNumber);
