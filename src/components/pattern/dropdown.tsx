@@ -1,4 +1,4 @@
-import React, { FC, MouseEvent, ReactNode } from 'react'
+import React, { FC, memo, MouseEvent, ReactNode, useCallback, useMemo } from 'react'
 import './dropdown.css'
 import { useOutsideClick } from '../../effects/useclickoutside'
 import { ACTION_TYPES } from '../../model/actiontype.enum'
@@ -20,12 +20,20 @@ type Props = {
     menu: MenuItem[]
 }
 
-export const DropDown: FC<Props> = ({ x, y, onclose, menu }) => {
-    const handleClickOutside = (e: any) => {
-        onclose(e)
-    }
+export const DropDown: FC<Props> = memo(({ x, y, onclose, menu }) => {
+    const handleClickOutside = useCallback(() => {
+        onclose()
+    }, [onclose])
 
-    const refDropDownOutside = useOutsideClick(handleClickOutside)
+    const refDropDownOutside = useOutsideClick<HTMLDivElement>(handleClickOutside)
+
+    const items: MenuItem[] = useMemo(() => [
+        ...menu,
+        MenuItemDivider,
+        {
+            name: '❌ close menu',
+        },
+    ], [menu])
 
     const renderSwitch = (value?: ACTION_TYPES, color?: string) => {
         switch (value) {
@@ -56,14 +64,7 @@ export const DropDown: FC<Props> = ({ x, y, onclose, menu }) => {
             }}
         >
             <ul className="dropdown-menu" style={{ display: 'block' }}>
-                {menu.concat([
-                    MenuItemDivider,
-                    {
-                        name: '❌ close menu',
-                        onClick: (e) =>
-                            onclose(e),
-                    }
-                ]).map((menuItem, index) => (
+                {items.map((menuItem, index) => (
                     <li
                         key={index}
                         className={`${
@@ -72,7 +73,7 @@ export const DropDown: FC<Props> = ({ x, y, onclose, menu }) => {
                         onClick={(e) => {
                             e.preventDefault()
                             e.stopPropagation()
-                            if (menuItem.onClick) menuItem.onClick()
+                            if (menuItem.onClick) menuItem.onClick(e)
                             onclose(e)
                         }}
                     >
@@ -83,4 +84,4 @@ export const DropDown: FC<Props> = ({ x, y, onclose, menu }) => {
             </ul>
         </div>
     )
-}
+})

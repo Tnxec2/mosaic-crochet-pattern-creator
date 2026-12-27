@@ -10,28 +10,42 @@ export const createCopyBufferSlice: StateCreator<
 > = (set, get) => ({
     bufferdata: [],
     paste: (coords: TCellCoords, full?: boolean) => {
-        if (get().bufferdata.length > 0) {
-            // Save current state to history before modification
-            get().addPatternStateToHistory(get().patternState);
+        const state = get();
+        const buffer = state.bufferdata;
+        const pattern = state.patternState.pattern;
+        if (buffer.length === 0 || pattern.length === 0) return;
 
-            const newPat = JSON.parse(JSON.stringify(get().patternState.pattern)) as IPatternGrid;
-            const bufferWidth = get().bufferdata[0].length;
-            const bufferHeight = get().bufferdata.length;
-            const patternHeight = newPat.length;
-            const patternWidth = newPat[0].length;
+        const newPattern = pattern.slice();
+        const copiedRows = new Set<number>();
+        let changed = false;
+        for (let row = 0; row < buffer.length; row++) {
+            const targetRow = coords.row + row;
+            if (targetRow < 0 || targetRow >= pattern.length) continue;
+            for (let col = 0; col < buffer[row].length; col++) {
+                const targetCol = coords.col + col;
+                if (targetCol < 0 || targetCol >= pattern[targetRow].length) continue;
 
-            for (let row = 0; row < bufferHeight; row++) {
-                for (let col = 0; col < bufferWidth; col++) {
-                    const targetRow = coords.row + row;
-                    const targetCol = coords.col + col;
-                    if (targetRow < patternHeight && targetCol < patternWidth) {
-                        if (full) newPat[targetRow][targetCol] = get().bufferdata[row][col];
-                        else newPat[targetRow][targetCol].t = get().bufferdata[row][col].t;
-                    }
+                const sourceCell = buffer[row][col];
+                const targetCell = pattern[targetRow][targetCol];
+                if (full ? sourceCell.c === targetCell.c && sourceCell.t === targetCell.t : sourceCell.t === targetCell.t) continue;
+
+                if (!copiedRows.has(targetRow)) {
+                    newPattern[targetRow] = pattern[targetRow].slice();
+                    copiedRows.add(targetRow);
                 }
+                newPattern[targetRow][targetCol] = full
+                    ? sourceCell
+                    : { ...targetCell, t: sourceCell.t };
+                changed = true;
             }
-            set((state) => ({ patternState: { ...state.patternState, pattern: newPat } }));
         }
+        if (!changed) return;
+
+        // Keep unchanged rows and cells shared with the previous history snapshot.
+        get().addPatternStateToHistory(state.patternState);
+        set((currentState) => ({
+            patternState: { ...currentState.patternState, pattern: newPattern },
+        }));
     },
     startCopy: { row: 0, col: 0 },
     endCopy: { row: 0, col: 0 },

@@ -58,12 +58,15 @@ export const PatternComponent: FC = () => {
         setDropDownPos({ row: -1, col: -1, x: e?.screenX || 0, y: e?.screenY || 0, opened: false })
         e?.stopPropagation()
     }, [])
+    const closeCellDropDown = useCallback(() => {
+        setDropDownPosPatternCell({ row: -1, col: -1, x: -1, y: -1, opened: false })
+    }, [])
 
     const dropDownCell = useMemo(() => 
         <DropDown
             x={dropDownPosPatternCell.x}
             y={dropDownPosPatternCell.y}
-            onclose={() => setDropDownPosPatternCell({row: -1, col: -1, x: -1, y: -1, opened: false })}
+            onclose={closeCellDropDown}
             menu={[
                 { name: `Cell ${pattern[0].length - dropDownPosPatternCell.col}:${pattern.length - dropDownPosPatternCell.row}`},
                 MenuItemDivider,
@@ -107,13 +110,13 @@ export const PatternComponent: FC = () => {
                     onClick: () => toggleShowBufferData(),
                 }
             ]}
-        />, [dropDownPosPatternCell.col, dropDownPosPatternCell.row, dropDownPosPatternCell.x, dropDownPosPatternCell.y, fillLeft, fillRight, pattern, selectedAction, colors, selectedColorIndex, setStart, setEnd, paste, showBufferData, toggleShowBufferData])
+        />, [dropDownPosPatternCell.col, dropDownPosPatternCell.row, dropDownPosPatternCell.x, dropDownPosPatternCell.y, closeCellDropDown, fillLeft, fillRight, pattern, selectedAction, colors, selectedColorIndex, setStart, setEnd, paste, showBufferData, toggleShowBufferData])
 
     const dropDownRow = useMemo(() => 
         <DropDown
             x={dropDownPos.x}
             y={dropDownPos.y}
-            onclose={(e) => closeDropDown(e)}
+            onclose={closeDropDown}
             menu={[
                 { name: `Row ${pattern.length - dropDownPos.row}`},
                 MenuItemDivider,
@@ -142,7 +145,7 @@ export const PatternComponent: FC = () => {
         <DropDown
             x={dropDownPos.x}
             y={dropDownPos.y}
-            onclose={(e) => closeDropDown(e)}
+            onclose={closeDropDown}
             menu={[
                 { name: `Column ${pattern[0].length - dropDownPos.col}`},
                 MenuItemDivider,

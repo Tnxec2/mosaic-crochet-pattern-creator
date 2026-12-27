@@ -1,12 +1,17 @@
-import React from 'react'
+import { useEffect, useRef } from 'react'
 
-export const useOutsideClick = (callback: (event: any) => void) => {
-    const ref = React.useRef<any>()
+export const useOutsideClick = <T extends HTMLElement>(callback: (event: MouseEvent) => void) => {
+    const ref = useRef<T | null>(null)
+    const callbackRef = useRef(callback)
 
-    React.useEffect(() => {
-        const handleClick = (event: any) => {
-            if (ref.current && !ref.current.contains(event.target)) {
-                callback(event)
+    useEffect(() => {
+        callbackRef.current = callback
+    }, [callback])
+
+    useEffect(() => {
+        const handleClick = (event: MouseEvent) => {
+            if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
+                callbackRef.current(event)
             }
         }
 
@@ -15,7 +20,7 @@ export const useOutsideClick = (callback: (event: any) => void) => {
         return () => {
             document.removeEventListener('click', handleClick, true)
         }
-    }, [ref, callback])
+    }, [])
 
     return ref
 }
