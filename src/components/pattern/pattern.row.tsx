@@ -1,4 +1,4 @@
-import { FC, Fragment, MouseEvent, useCallback, useMemo } from "react"
+import { FC, Fragment, memo, MouseEvent, useCallback, useMemo } from "react"
 import { useStore } from "../../context"
 import { IPatternRow } from "../../model/patterncell.model"
 import { TDropDownPos } from "../../model/patterntype.enum"
@@ -12,26 +12,25 @@ type PROPS = {
     setDropDownPosPatternCell: (pos: TDropDownPos) => void
 }
 
-export const PatternRowComponent: FC<PROPS> = ({ row, rowIndex, dropDownPosPatternCell, setDropDownPos, setDropDownPosPatternCell }) => {
-    const {
-        patternState,
-        changeCell,
-    } = useStore((state) => state)
+export const PatternRowComponent: FC<PROPS> = memo(({ row, rowIndex, dropDownPosPatternCell, setDropDownPos, setDropDownPosPatternCell }) => {
+    const scaleFactor = useStore((state) => state.patternState.scaleFactor)
+    const patternLength = useStore((state) => state.patternState.pattern.length)
+    const changeCell = useStore((state) => state.changeCell)
 
     const style: React.CSSProperties = useMemo(() => (
             {
-                height: `${patternState.scaleFactor}em`,
-                lineHeight: `${patternState.scaleFactor}em`,
+                height: `${scaleFactor}em`,
+                lineHeight: `${scaleFactor}em`,
                 alignmentBaseline: 'middle',
                 textAlign: 'center',
-            }), [patternState.scaleFactor])
+            }), [scaleFactor])
     const fontSize = useMemo(() =>
-        `${(patternState.scaleFactor * 100)-10}%`
-    , [patternState.scaleFactor])
+        `${(scaleFactor * 100)-10}%`
+    , [scaleFactor])
 
     const rowNumber = useMemo(() => 
-        `${patternState.pattern.length - rowIndex}`
-    , [patternState.pattern.length, rowIndex])
+        `${patternLength - rowIndex}`
+    , [patternLength, rowIndex])
 
 
     const handleClick = useCallback((row: number, col: number, mouseOver: boolean, event: MouseEvent<HTMLElement>) => {
@@ -112,4 +111,4 @@ export const PatternRowComponent: FC<PROPS> = ({ row, rowIndex, dropDownPosPatte
             </div>
         </div>
     )
-}
+})

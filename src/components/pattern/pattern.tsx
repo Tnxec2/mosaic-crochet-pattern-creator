@@ -2,7 +2,7 @@ import { FC, MouseEvent, useCallback, useMemo, useState } from 'react'
 
 import { Card } from 'react-bootstrap'
 import './pattern.css'
-import { ACTION_TYPES } from '../../model/actiontype.enum'
+
 import { DropDown, MenuItemDivider } from './dropdown'
 import { PatternHeaderComponent } from './pattern.header'
 import { PatternRowHeaderComponent } from './pattern.rowheader'
@@ -18,24 +18,24 @@ import { EyeFilled } from '../../icons/eye'
 
 
 export const PatternComponent: FC = () => {
-    const {
-        patternState,
-        savePattern,
-        addColumn,
-        addRow,
-        fillColumn,
-        deleteColumn,
-        deleteRow,
-        fillRow,
-        fillRight,
-        fillLeft,
-        showBufferData,
-        toggleShowBufferData,
-        bufferdata,
-        paste,
-        setStart,
-        setEnd,
-    } = useStore()
+    const pattern = useStore((state) => state.patternState.pattern)
+    const colors = useStore((state) => state.patternState.colors)
+    const selectedAction = useStore((state) => state.patternState.selectedAction)
+    const selectedColorIndex = useStore((state) => state.patternState.selectedColorIndex)
+    const addColumn = useStore((state) => state.addColumn)
+    const addRow = useStore((state) => state.addRow)
+    const fillColumn = useStore((state) => state.fillColumn)
+    const deleteColumn = useStore((state) => state.deleteColumn)
+    const deleteRow = useStore((state) => state.deleteRow)
+    const fillRow = useStore((state) => state.fillRow)
+    const fillRight = useStore((state) => state.fillRight)
+    const fillLeft = useStore((state) => state.fillLeft)
+    const showBufferData = useStore((state) => state.showBufferData)
+    const toggleShowBufferData = useStore((state) => state.toggleShowBufferData)
+    const bufferdata = useStore((state) => state.bufferdata)
+    const paste = useStore((state) => state.paste)
+    const setStart = useStore((state) => state.setStart)
+    const setEnd = useStore((state) => state.setEnd)
 
 
     const [dropDownPos, setDropDownPos] = useState<TDropDownPos>({
@@ -65,49 +65,22 @@ export const PatternComponent: FC = () => {
             y={dropDownPosPatternCell.y}
             onclose={() => setDropDownPosPatternCell({row: -1, col: -1, x: -1, y: -1, opened: false })}
             menu={[
-                { name: `Cell ${patternState.pattern[0].length - dropDownPosPatternCell.col}:${patternState.pattern.length - dropDownPosPatternCell.row}`},
+                { name: `Cell ${pattern[0].length - dropDownPosPatternCell.col}:${pattern.length - dropDownPosPatternCell.row}`},
                 MenuItemDivider,
                 {
                     name: '➡️ fill right',
                     onClick: () =>
                         fillRight(dropDownPosPatternCell.row, dropDownPosPatternCell.col),
-                    action: patternState.selectedAction,
-                    color: patternState.colors[patternState.selectedColorIndex], 
+                    action: selectedAction,
+                    color: colors[selectedColorIndex],
                 },
                 {
                     name: '⬅️ fill left',
                     onClick: () =>
                         fillLeft(dropDownPosPatternCell.row, dropDownPosPatternCell.col),
-                    action: patternState.selectedAction,
-                    color: patternState.colors[patternState.selectedColorIndex], 
+                    action: selectedAction,
+                    color: colors[selectedColorIndex],
                 },
-                // MenuItemDivider,
-                // { name: 'change action'},
-                // ...(Object.values(ACTION_TYPES)
-                // .filter(action => action !== patternState.selectedAction)
-                // .map((value) => {
-                //     return { 
-                //         name: value,
-                //         action: value,
-                //         color: patternState.colors[patternState.selectedColorIndex], 
-                //         onClick: () => savePattern({...patternState, selectedAction: value})
-                //     } 
-                // } )),
-                // MenuItemDivider,
-                // { name: 'change color'},
-                // ...(patternState.colors
-                //     .filter((color, index) => index !== patternState.selectedColorIndex)
-                //     .map((color) => {
-                //         let colorIndex = patternState.colors.indexOf(color)
-                //         return { 
-                //             name: `Color ${colorIndex+1}`,
-                //             action: ACTION_TYPES.COLOR,
-                //             color: color,
-                //             onClick: () => savePattern({...patternState, selectedColorIndex: colorIndex})
-                //         } 
-                //     } )
-                // ),
-            
                 MenuItemDivider,
                 {
                     name: 'start copy',
@@ -134,7 +107,7 @@ export const PatternComponent: FC = () => {
                     onClick: () => toggleShowBufferData(),
                 }
             ]}
-        />, [dropDownPosPatternCell.col, dropDownPosPatternCell.row, dropDownPosPatternCell.x, dropDownPosPatternCell.y, fillLeft, fillRight, patternState, savePattern])
+        />, [dropDownPosPatternCell.col, dropDownPosPatternCell.row, dropDownPosPatternCell.x, dropDownPosPatternCell.y, fillLeft, fillRight, pattern, selectedAction, colors, selectedColorIndex, setStart, setEnd, paste, showBufferData, toggleShowBufferData])
 
     const dropDownRow = useMemo(() => 
         <DropDown
@@ -142,7 +115,7 @@ export const PatternComponent: FC = () => {
             y={dropDownPos.y}
             onclose={(e) => closeDropDown(e)}
             menu={[
-                { name: `Row ${patternState.pattern.length - dropDownPos.row}`},
+                { name: `Row ${pattern.length - dropDownPos.row}`},
                 MenuItemDivider,
                 {
                     name: '➕ add row',
@@ -159,15 +132,11 @@ export const PatternComponent: FC = () => {
                     name: 'row fill',
                     onClick: () =>
                         fillRow(dropDownPos.row),
-                    action: patternState.selectedAction,
-                    color: patternState
-                        .colors[
-                        patternState
-                            .selectedColorIndex
-                    ]
+                    action: selectedAction,
+                    color: colors[selectedColorIndex]
                 }
             ]}
-        />, [ dropDownPos.x, dropDownPos.y, dropDownPos.row, patternState.pattern.length, patternState.selectedAction, patternState.colors, patternState.selectedColorIndex, closeDropDown, addRow, deleteRow, fillRow])
+        />, [dropDownPos.x, dropDownPos.y, dropDownPos.row, pattern.length, selectedAction, colors, selectedColorIndex, closeDropDown, addRow, deleteRow, fillRow])
 
     const dropDownColumn = useMemo(() => 
         <DropDown
@@ -175,7 +144,7 @@ export const PatternComponent: FC = () => {
             y={dropDownPos.y}
             onclose={(e) => closeDropDown(e)}
             menu={[
-                { name: `Column ${patternState.pattern[0].length - dropDownPos.col}`},
+                { name: `Column ${pattern[0].length - dropDownPos.col}`},
                 MenuItemDivider,
                 {
                     name: '➕ add col',
@@ -192,15 +161,11 @@ export const PatternComponent: FC = () => {
                     name: 'col fill',
                     onClick: () =>
                         fillColumn(dropDownPos.col),
-                    action: patternState.selectedAction,
-                    color: patternState
-                        .colors[
-                        patternState
-                            .selectedColorIndex
-                    ]
+                    action: selectedAction,
+                    color: colors[selectedColorIndex]
                 }
             ]}
-        />, [dropDownPos.x, dropDownPos.y, dropDownPos.col, patternState.pattern, patternState.selectedAction, patternState.colors, patternState.selectedColorIndex, closeDropDown, addColumn, deleteColumn, fillColumn])
+        />, [dropDownPos.x, dropDownPos.y, dropDownPos.col, pattern, selectedAction, colors, selectedColorIndex, closeDropDown, addColumn, deleteColumn, fillColumn])
 
 
     return (
@@ -218,7 +183,7 @@ export const PatternComponent: FC = () => {
                     >
                         <PatternRowHeaderComponent setDropDownPos={setDropDownPos} />
                         
-                        {patternState.pattern.map((row, rowIndex) => (
+                        {pattern.map((row, rowIndex) => (
                             <PatternRowComponent key={`row-${rowIndex}`}
                                 row={row}
                                 rowIndex={rowIndex}

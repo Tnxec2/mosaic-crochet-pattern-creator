@@ -1,4 +1,4 @@
-import { FC, useMemo } from "react"
+import { FC, memo, useMemo } from "react"
 import { useStore } from "../../context"
 import { TDropDownPos } from "../../model/patterntype.enum"
 
@@ -7,27 +7,28 @@ type PROPS = {
     setDropDownPos: (pos: TDropDownPos) => void
 }
 
-export const PatternRowHeaderComponent: FC<PROPS> = ({ setDropDownPos }) => {
-    const patternState = useStore((state) => state.patternState)
+export const PatternRowHeaderComponent: FC<PROPS> = memo(({ setDropDownPos }) => {
+    const patternWidth = useStore((state) => state.patternState.pattern[0].length)
+    const scaleFactor = useStore((state) => state.patternState.scaleFactor)
     
     const style: React.CSSProperties = useMemo(() => (
             {
                 writingMode: 'vertical-lr',
                 WebkitTransform: 'rotate(180deg)',
                 transform: 'rotate(180deg)',
-                width: `${patternState.scaleFactor}em`,
-                lineHeight: `${patternState.scaleFactor}em`,
+                width: `${scaleFactor}em`,
+                lineHeight: `${scaleFactor}em`,
                 alignmentBaseline: 'middle',
                 textAlign: 'center',
-            }), [patternState.scaleFactor])
+            }), [scaleFactor])
     const fontSize = useMemo(() =>
-        `${(patternState.scaleFactor * 100)-10}%`
-    , [patternState.scaleFactor])
+        `${(scaleFactor * 100)-10}%`
+    , [scaleFactor])
 
     return (
         <div className="r">
             <div className="cell empty rownumber">&nbsp;</div>
-            {patternState.pattern[0].map((col, colIndex) => (
+            {Array.from({ length: patternWidth }, (_, colIndex) => (
                 <div
                     key={`rowend-${colIndex}`}
                     className="cell colnumber"
@@ -40,15 +41,15 @@ export const PatternRowHeaderComponent: FC<PROPS> = ({ setDropDownPos }) => {
                             opened: true
                         })
                     }}
-                    title={`${patternState.pattern[0].length - colIndex}`}
+                    title={`${patternWidth - colIndex}`}
                     style={style}
                 >
                     <div style={{fontSize: fontSize}}>
-                        {patternState.pattern[0].length - colIndex}
+                        {patternWidth - colIndex}
                     </div>
                 </div>
             ))}
             <div className="cell empty rownumber">&nbsp;</div>
         </div>
     )
-}
+})

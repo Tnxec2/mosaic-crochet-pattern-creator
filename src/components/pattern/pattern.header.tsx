@@ -1,4 +1,4 @@
-import { FC } from "react"
+import { FC, memo } from "react"
 import { useStore } from "../../context"
 import { Help } from "./help"
 import { Card, InputGroup } from "react-bootstrap"
@@ -8,19 +8,17 @@ import { BaselineRedo } from "../../icons/redo"
 import { BaselineUndo } from "../../icons/undo"
 import { UNDO_LIMIT } from "../../model/constats"
 
-export const PatternHeaderComponent: FC = () => {
-    const {
-        showCellStitchType,
-        setShowCellStitchType,
-        isPatternWindowed,
-        toggleIsPatternWindowed,
-        splittedViewBox,
-        toggleSplittedViewBox,
-        undo,
-        redo,
-        past,
-        future
-    } = useStore((state) => state)
+export const PatternHeaderComponent: FC = memo(() => {
+    const showCellStitchType = useStore((state) => state.showCellStitchType)
+    const setShowCellStitchType = useStore((state) => state.setShowCellStitchType)
+    const isPatternWindowed = useStore((state) => state.isPatternWindowed)
+    const toggleIsPatternWindowed = useStore((state) => state.toggleIsPatternWindowed)
+    const splittedViewBox = useStore((state) => state.splittedViewBox)
+    const toggleSplittedViewBox = useStore((state) => state.toggleSplittedViewBox)
+    const undo = useStore((state) => state.undo)
+    const redo = useStore((state) => state.redo)
+    const canUndo = useStore((state) => state.past.length > 0)
+    const canRedo = useStore((state) => state.future.length > 0)
 
     return (
         <Card.Header>
@@ -32,13 +30,13 @@ export const PatternHeaderComponent: FC = () => {
                         <button type="button" className="btn btn-sm btn-outline-warning" onClick={() => {
                             undo()
                             }}
-                            disabled={past.length === 0}>
+                            disabled={!canUndo}>
                             <BaselineUndo /> Undo
                         </button>
                         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => {
                             redo()
                             }}
-                            disabled={future.length === 0}
+                            disabled={!canRedo}
                         >
                             <BaselineRedo /> Redo
                         </button>
@@ -91,4 +89,4 @@ export const PatternHeaderComponent: FC = () => {
                 <ScaleFactor />
             </InputGroup>
         </Card.Header>)
-}
+})
